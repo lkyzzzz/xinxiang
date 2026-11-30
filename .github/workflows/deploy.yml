@@ -46,7 +46,11 @@ jobs:
           VITE_ANALYZE_ENDPOINT: ${{ vars.VITE_ANALYZE_ENDPOINT }}
         run: npm run build
 
+      # enablement: true —— 若仓库还没启用 Pages（或源不是 GitHub Actions），
+      # 由这个 action 自动创建站点并切到 workflow 构建，省掉手动点设置
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
