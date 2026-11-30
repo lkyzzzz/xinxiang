@@ -1,0 +1,53 @@
+# 心象 · 分析服务
+#
+# 安装：
+#   sudo cp deploy/xinxiang-analyze.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now xinxiang-analyze
+#
+# 日志：
+#   journalctl -u xinxiang-analyze -f
+#
+# 改完代码后：
+#   npm run build:api && sudo systemctl restart xinxiang-analyze
+
+[Unit]
+Description=Xinxiang emotion analysis API
+Documentation=https://github.com/your-name/xinxiang
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 建议用专用低权限用户：sudo useradd --system --no-create-home --shell /usr/sbin/nologin xinxiang
+User=xinxiang
+Group=xinxiang
+WorkingDirectory=/opt/xinxiang
+
+# 密钥只放在这个文件里，权限 600，root:xinxiang 可读
+EnvironmentFile=/opt/xinxiang/.env
+
+Environment=NODE_ENV=production
+Environment=PORT=8787
+# 前面有 nginx，才允许信任 X-Forwarded-For
+Environment=TRUST_PROXY=1
+# 留空表示允许任意来源；生产建议写 https://你的用户名.github.io
+# Environment=ALLOWED_ORIGINS=https://yourname.github.io
+
+ExecStart=/usr/bin/node /opt/xinxiang/analyze.mjs
+
+Restart=always
+RestartSec=3
+# 单实例即可，服务基本在等上游 IO，1 核 1G 足够
+TimeoutStopSec=10
+
+# 基础加固：进程只需要读自己的目录，不需要写
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/xinxiang
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+# 心象 · 分析服务的 nginx 反代配置
+#
+# 位置：/etc/nginx/conf.d/xinxiang-analyze.conf
+# 前端仍在 GitHub Pages，这里只暴露 https 的 /api/analyze。
+#
+# 注意：GitHub Pages 是 https，所以这个接口**必须**也是 https，
+# 否则浏览器会以 mixed content 拦掉请求。
+
+# 与 server/standalone.ts 的内存限流叠加：nginx 这层按 IP 更严格
+limit_req_zone $binary_remote_addr zone=xinxiang_api:10m rate=30r/m;
+
+server {
+    listen 80;
+    server_name api.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    # 老版本 nginx 不要加 http2 参数；1.25.1+ 可另起一行 `http2 on;`
+    listen 443 ssl;
+    server_name api.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # 只接受小请求体，和 service 里的 16KB 上限呼应
+    client_max_body_size 16k;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+
+    location = /api/analyze {
+        limit_req zone=xinxiang_api burst=10 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # 只有这里注入的 XFF 才可信，配合 TRUST_PROXY=1
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 5s;
+        # 要比 server 里的 20 秒上游超时更长，否则 nginx 先断会变成 502
+        proxy_read_timeout 30s;
+    }
+
+    location = /health {
+        proxy_pass http://127.0.0.1:8787;
+        access_log off;
+    }
+
+    location / {
+        return 404;
+    }
+}
+
+# 如果你不想用 GitHub Pages，而是整站都放在这台 ECS 上：
+# 去掉上面的 location / { return 404; }，改成
+#
+#   root /var/www/xinxiang;
+#   index index.html;
+#   location / { try_files $uri $uri/ /index.html; }
+#
+# 这样前端与接口同源，不需要 CORS、不需要 VITE_ANALYZE_ENDPOINT，
+# 构建时直接 `npm run build` 即可（base 用默认 /）。
