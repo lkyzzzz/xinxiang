@@ -77,6 +77,18 @@ function App() {
   const engine: "llm" | "local" = llmActive ? "llm" : "local";
   const engineState: EngineState = mode !== "auto" ? "idle" : diary.trim().length < 8 ? "idle" : llmState;
 
+  /**
+   * 首页「当前识别引擎」展示的是这个站点的实际能力，而不是「当前这段文字的结果由谁产出」。
+   * 之前直接用 `engine`，导致空输入或还没请求时恒显示「本地词库」，看起来像没接入 DeepSeek。
+   */
+  const engineName = !LLM_CONFIGURED
+    ? "本地词库"
+    : engine === "llm"
+      ? "DeepSeek"
+      : engineState === "error" || engineState === "unavailable"
+        ? "本地词库（回退）"
+        : "DeepSeek";
+
   const emotion = mode === "auto" ? analysis.emotion : manualEmotion;
   const summary = useMemo(() => summarizeEntries(entries), [entries]);
 
@@ -321,7 +333,7 @@ function App() {
               <span>最常出现的情绪</span>
             </div>
             <div>
-              <strong>{engine === "llm" ? "DeepSeek" : "本地词库"}</strong>
+              <strong>{engineName}</strong>
               <span>当前识别引擎</span>
             </div>
           </div>
