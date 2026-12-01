@@ -231,6 +231,17 @@ const IGNORE_PREFIX: Record<string, string[]> = {
   爽: ["凉", "秋"],
 };
 
+/**
+ * 否定词的「假否定」防护：某些字紧邻在否定词前时，该否定词只是词的组成部分。
+ * 例如「特别」里的「别」、「分别」里的「别」，都不表示否定。
+ * 缺了这张表，「特别焦虑」会被判成「别 + 焦虑」→ 反转成平静。
+ */
+const NEGATION_GUARDS: Record<string, string[]> = {
+  别: ["特", "分", "性", "个", "区", "级", "派", "差", "告", "离"],
+  无: ["虚"],
+  没: ["出", "沉"],
+};
+
 const NEGATIONS = ["不太", "并不", "毫不", "毫无", "没有", "从不", "不够", "不", "没", "别", "无", "未"];
 
 const INTENSIFIERS: Array<[string, number]> = [
@@ -342,11 +353,15 @@ function modifierFor(text: string, index: number) {
   let negated = false;
   let negation = "";
   for (const word of NEGATIONS) {
-    if (before.endsWith(word)) {
-      negated = true;
-      negation = word;
-      break;
-    }
+    if (!before.endsWith(word)) continue;
+
+    // 「特别」「分别」这类词里的「别」不构成否定
+    const lead = before.slice(0, before.length - word.length).slice(-1);
+    if (NEGATION_GUARDS[word]?.includes(lead)) continue;
+
+    negated = true;
+    negation = word;
+    break;
   }
 
   const window = negated ? before.slice(0, before.length - negation.length) : before;
