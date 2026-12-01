@@ -13,21 +13,6 @@ export const EMOTIONS = ["平静", "快乐", "悲伤", "焦虑", "愤怒"] as co
 
 export type Emotion = (typeof EMOTIONS)[number];
 
-export interface EmotionMotion {
-  /** 动画整体速度系数 */
-  speed: number;
-  /** 流动曲线振幅 */
-  amplitude: number;
-  /** 曲线层数 */
-  layers: number;
-  /** 粒子数量 */
-  particles: number;
-  /** 粒子运动方式 */
-  mode: "drift" | "rise" | "fall" | "jitter" | "pulse";
-  /** 中央光球强度 */
-  glow: number;
-}
-
 export interface EmotionProfile {
   emoji: string;
   /** 情绪的一句话解读 */
@@ -40,7 +25,6 @@ export interface EmotionProfile {
   valence: number;
   /** 能量 0 ~ 1 */
   energy: number;
-  motion: EmotionMotion;
 }
 
 export const PROFILES: Record<Emotion, EmotionProfile> = {
@@ -48,46 +32,41 @@ export const PROFILES: Record<Emotion, EmotionProfile> = {
     emoji: "🌿",
     hint: "像水面慢慢合拢，一切都回到自己的节奏。",
     palette: ["#5b86c4", "#79c8c0", "#c9dcef"],
-    background: ["#0d1424", "#132030"],
+    background: ["#08111c", "#0d2430"],
     valence: 0.4,
     energy: 0.24,
-    motion: { speed: 0.3, amplitude: 10, layers: 5, particles: 55, mode: "drift", glow: 0.9 },
   },
   快乐: {
     emoji: "☀️",
     hint: "光在上浮，连空气都是轻的。",
     palette: ["#ffb347", "#ff6f91", "#ffe28a"],
-    background: ["#241428", "#3a1b2c"],
+    background: ["#2b1220", "#4a2330"],
     valence: 0.88,
     energy: 0.82,
-    motion: { speed: 0.8, amplitude: 20, layers: 6, particles: 88, mode: "rise", glow: 1.25 },
   },
   悲伤: {
     emoji: "🌧️",
     hint: "有些重量需要被放下，而不是被解决。",
     palette: ["#344b83", "#7189b8", "#a6b9d4"],
-    background: ["#0a1020", "#141a30"],
+    background: ["#05080f", "#0e1626"],
     valence: -0.72,
     energy: 0.2,
-    motion: { speed: 0.36, amplitude: 14, layers: 4, particles: 72, mode: "fall", glow: 0.62 },
   },
   焦虑: {
     emoji: "🌫️",
     hint: "思绪在打转，先让它转，再慢慢减速。",
     palette: ["#9b65bd", "#e27c9b", "#f3b46b"],
-    background: ["#1a1226", "#221428"],
+    background: ["#170f28", "#261436"],
     valence: -0.44,
     energy: 0.7,
-    motion: { speed: 1.45, amplitude: 26, layers: 7, particles: 95, mode: "jitter", glow: 0.95 },
   },
   愤怒: {
     emoji: "🔥",
     hint: "火是有形状的，看见它，就有了距离。",
     palette: ["#b83250", "#ed684f", "#ffb05c"],
-    background: ["#1c0f18", "#2b1013"],
+    background: ["#1d0810", "#3a0f12"],
     valence: -0.76,
     energy: 0.95,
-    motion: { speed: 1.05, amplitude: 22, layers: 5, particles: 78, mode: "pulse", glow: 1.15 },
   },
 };
 
