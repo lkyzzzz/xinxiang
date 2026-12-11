@@ -10,6 +10,9 @@ import "./App.css";
 
 const MAX_LENGTH = 600;
 
+/** 作品源码仓库，右上角入口用 */
+const REPO_URL = "https://github.com/lkyzzzz/xinxiang";
+
 const SAMPLES = [
   "明天要做年度汇报，PPT 改了七版还是不满意。晚上躺下就睡不着，脑子里一直在过流程，担心哪里出错。",
   "小组终于把项目上线了，晚上一起去吃了火锅，笑到肚子疼。原来坚持下来真的会有回报，很满足。",
@@ -305,7 +308,20 @@ function App() {
           <a href="#gallery">心象画廊</a>
         </nav>
 
-        <div className="nav-tag">DEEPSEEK POWERED</div>
+        <div className="nav-actions">
+          <div className="nav-tag">DEEPSEEK POWERED</div>
+
+          <a
+            className="repo-link"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="在新窗口打开源码仓库"
+          >
+            GitHub <span className="repo-word">仓库</span>
+            <span className="repo-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </header>
 
       <main className="main-container">
