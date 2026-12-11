@@ -41,6 +41,17 @@ npm run api      # 用 .env.local 启动独立分析服务（默认 :8787）
 npm run lint
 ```
 
+> **连不上 DeepSeek 时，先检查网络出口**
+>
+> 如果页面一直显示「本地词库」、输入文字后标签变成「AI 暂时不可用」，
+> 或控制台出现超时 / `fetch failed` / `Failed to fetch`，通常是所在网络到
+> `api.deepseek.com`（本地开发）或 `*.workers.dev`（线上 Pages）不通。
+> **打开网络代理软件（例如 Clash Verge）后重试** 即可。
+>
+> 注意区分两个「代理」：这里说的是**系统网络出口代理**；
+> 下文讲的是把 API Key 藏在服务端的**分析转发层**（Vite 中间件 / Cloudflare Worker / Node 服务）。
+> 后者与网络是否通畅无关。
+
 ## 接入 DeepSeek
 
 `.env.local`（已被 `.gitignore` 忽略，不会进仓库）：
@@ -136,6 +147,10 @@ Worker 侧已内置：CORS 预检、16KB 请求体上限、文本截断 1200 字
 
 注意：Cloudflare 的节点在境外，绑自定义域名**不需要** ICP 备案（备案只针对大陆境内服务器），
 但域名本身还是要买的。
+
+如果只是自己偶尔用、又不想折腾域名，最简单的办法是**打开网络代理软件（例如 Clash Verge）
+再访问页面**——代理会让 `*.workers.dev` 走境外出口，请求恢复正常，识别引擎随即可用。
+这同样适用于本地开发时 `npm run dev` 连不上 `api.deepseek.com` 的情况。
 
 免费额度（Workers Free）：每天 10 万次请求。本服务每次请求都在等上游 IO，
 CPU 时间极短，远低于免费版的限制，个人使用基本碰不到天花板。
